@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Preventivi">
+<title>Preventivo Pensione</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232F4538'/%3E%3Cg fill='%23E8A33D'%3E%3Cellipse cx='50' cy='62' rx='20' ry='17'/%3E%3Cellipse cx='28' cy='38' rx='9' ry='12'/%3E%3Cellipse cx='72' cy='38' rx='9' ry='12'/%3E%3Cellipse cx='40' cy='24' rx='7' ry='9'/%3E%3Cellipse cx='60' cy='24' rx='7' ry='9'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#FBF8F2;
+    --surface:#FFFFFF;
+    --ink:#2A2A26;
+    --ink-soft:#6B6A62;
+    --line:#E7E2D6;
+    --pine:#2F4538;
+    --pine-soft:#496255;
+    --gold:#E8A33D;
+    --gold-deep:#B97C20;
+    --tan:#8B5E3C;
+    --danger:#C2543F;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .wrap{
+    max-width:480px;
+    margin:0 auto;
+    padding:18px 16px 0;
+  }
+  header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 4px 22px;
+  }
+  .paw{
+    width:42px;height:42px;flex:none;
+  }
+  h1{
+    font-family:Georgia,'Times New Roman',serif;
+    font-weight:700;
+    font-size:23px;
+    margin:0;
+    color:var(--pine);
+    letter-spacing:-0.2px;
+  }
+  header p{
+    margin:2px 0 0;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+  }
+  .card h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--tan);
+    margin:0 0 14px;
+    font-weight:700;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  input[type=text],input[type=tel],input[type=number]{
+    width:100%;
+    padding:11px 12px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    font-size:16px;
+    background:#FDFCFA;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  input:focus{outline:none;border-color:var(--gold-deep);}
+  .row2{display:flex;gap:10px;}
+  .row2 .field{flex:1;}
+
+  /* calendario */
+  .cal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .cal-head .month-label{
+    font-weight:700;
+    font-size:15px;
+    color:var(--pine);
+    text-transform:capitalize;
+  }
+  .cal-nav{
+    background:none;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    width:34px;height:34px;
+    font-size:16px;
+    color:var(--pine);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cal-nav:active{background:var(--bg);}
+  .weekdays,.days{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+  }
+  .weekdays div{
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:700;
+    padding-bottom:6px;
+  }
+  .day-cell{
+    aspect-ratio:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    font-size:14px;
+    color:var(--ink);
+    position:relative;
+    cursor:pointer;
+  }
+  .day-cell.empty{visibility:hidden;}
+  .day-cell.past{color:var(--line);}
+  .day-cell.today{font-weight:700;color:var(--pine);}
+  .day-cell.selected{
+    background:var(--pine);
+    color:#fff;
+    font-weight:700;
+  }
+  .day-cell.today.selected{background:var(--gold-deep);}
+
+  /* lista giorni */
+  .day-row{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:10px;
+  }
+  .day-row:last-child{margin-bottom:0;}
+  .day-row-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:8px;
+  }
+  .day-row-date{
+    font-weight:700;
+    font-size:14px;
+    color:var(--pine);
+    text-transform:capitalize;
+  }
+  .remove-btn{
+    background:none;border:none;
+    color:var(--ink-soft);
+    font-size:18px;
+    line-height:1;
+    padding:2px 6px;
+  }
+  .type-select{
+    width:100%;
+    padding:9px 10px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-size:14px;
+    background:#FDFCFA;
+    color:var(--ink);
+    font-family:inherit;
+    margin-bottom:8px;
+  }
+  .time-input{
+    width:100%;
+    padding:9px 10px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-size:14px;
+    background:#FDFCFA;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  .empty-hint{
+    font-size:13px;
+    color:var(--ink-soft);
+    text-align:center;
+    padding:10px 0 2px;
+  }
+
+  /* riepilogo */
+  .summary-box{
+    background:var(--pine);
+    color:#F4F0E6;
+    border-radius:12px;
+    padding:14px;
+    font-size:14px;
+    line-height:1.55;
+    white-space:pre-wrap;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    margin-bottom:14px;
+  }
+  .summary-box .muted{color:#B9C4BC;}
+  .btn-row{display:flex;gap:10px;}
+  .btn{
+    flex:1;
+    padding:13px;
+    border-radius:10px;
+    border:none;
+    font-size:15px;
+    font-weight:700;
+    text-align:center;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .btn-copy{
+    background:var(--bg);
+    color:var(--pine);
+    border:1.5px solid var(--pine);
+  }
+  .btn-copy:active{background:#EFEAE0;}
+  .btn-wa{
+    background:#25D366;
+    color:#fff;
+  }
+  .toast{
+    position:fixed;
+    left:50%;bottom:24px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    padding:10px 18px;
+    border-radius:30px;
+    font-size:13px;
+    opacity:0;
+    transition:opacity .2s, transform .2s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .footer-note{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    padding:8px 20px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="paw" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2F4538"/><g fill="#E8A33D"><ellipse cx="50" cy="62" rx="20" ry="17"/><ellipse cx="28" cy="38" rx="9" ry="12"/><ellipse cx="72" cy="38" rx="9" ry="12"/><ellipse cx="40" cy="24" rx="7" ry="9"/><ellipse cx="60" cy="24" rx="7" ry="9"/></g></svg>
+    <div>
+      <h1>Preventivo pensione</h1>
+      <p>Crea un riepilogo da inviare su WhatsApp</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>Dati</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="dogName">Nome cane</label>
+        <input type="text" id="dogName" placeholder="es. Birba">
+      </div>
+      <div class="field">
+        <label for="ownerName">Proprietario</label>
+        <input type="text" id="ownerName" placeholder="es. Sig.ra Rossi">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for="note">Note</label>
+      <input type="text" id="phone" placeholder="es. Porta crocchette">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Calendario</h2>
+    <div class="cal-head">
+      <button class="cal-nav" id="prevMonth">‹</button>
+      <div class="month-label" id="monthLabel"></div>
+      <button class="cal-nav" id="nextMonth">›</button>
+    </div>
+    <div class="weekdays">
+      <div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>
+    </div>
+    <div class="days" id="daysGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>Giorni selezionati</h2>
+    <div id="daysList"></div>
+    <div class="empty-hint" id="emptyHint">Tocca i giorni sul calendario per aggiungerli</div>
+  </div>
+
+  <div class="card">
+    <h2>Riepilogo</h2>
+    <div class="summary-box" id="summaryBox">Compila i dati per generare il riepilogo…</div>
+    <div class="btn-row">
+      <button class="btn btn-copy" id="copyBtn">Copia testo</button>
+      <a class="btn btn-wa" id="waBtn" href="#">Invia WhatsApp</a>
+    </div>
+  </div>
+
+  <p class="footer-note">Suggerimento: in Safari tocca Condividi → "Aggiungi alla schermata Home" per usarla come app.</p>
+</div>
+
+<div class="toast" id="toast">Copiato negli appunti</div>
+
+<script>
+const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const GIORNI_BREVI = ['lun','mar','mer','gio','ven','sab','dom'];
+
+let viewYear, viewMonth;
+const today = new Date();
+viewYear = today.getFullYear();
+viewMonth = today.getMonth();
+
+let selectedDays = {}; // 'YYYY-MM-DD' -> {type:'full'|'arrival'|'departure', time:'', cost:''}
+
+function getDefaultCost(type){
+  const full = document.getElementById('rateFull').value;
+  const half = document.getElementById('rateHalf').value;
+  if(type === 'full') return full || '';
+  return half || '';
+}
+
+function pad(n){return n.toString().padStart(2,'0');}
+function keyOf(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`;}
+
+function renderCalendar(){
+  document.getElementById('monthLabel').textContent = `${MESI[viewMonth]} ${viewYear}`;
+  const grid = document.getElementById('daysGrid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(viewYear, viewMonth, 1);
+  let startOffset = firstDay.getDay() - 1; // lunedì=0
+  if(startOffset < 0) startOffset = 6;
+
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  const todayKey = keyOf(today.getFullYear(), today.getMonth(), today.getDate());
+
+  for(let i=0;i<startOffset;i++){
+    const cell = document.createElement('div');
+    cell.className = 'day-cell empty';
+    grid.appendChild(cell);
+  }
+
+  for(let d=1; d<=daysInMonth; d++){
+    const cell = document.createElement('div');
+    const key = keyOf(viewYear, viewMonth, d);
+    cell.className = 'day-cell';
+    cell.textContent = d;
+
+    const cellDate = new Date(viewYear, viewMonth, d);
+    const isPast = cellDate < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if(isPast) cell.classList.add('past');
+    if(key === todayKey) cell.classList.add('today');
+    if(selectedDays[key]) cell.classList.add('selected');
+
+    cell.addEventListener('click', () => toggleDay(key));
+    grid.appendChild(cell);
+  }
+}
+
+function toggleDay(key){
+  if(selectedDays[key]){
+    delete selectedDays[key];
+  } else {
+    selectedDays[key] = {type:'full', time:'', cost: getDefaultCost('full')};
+  }
+  renderCalendar();
+  renderDaysList();
+  renderSummary();
+}
+
+function formatDayLabel(key){
+  const [y,m,d] = key.split('-').map(Number);
+  const date = new Date(y, m-1, d);
+  return `${GIORNI_BREVI[(date.getDay()+6)%7]} ${pad(d)}/${pad(m)}`;
+}
+
+function renderDaysList(){
+  const list = document.getElementById('daysList');
+  const hint = document.getElementById('emptyHint');
+  const keys = Object.keys(selectedDays).sort();
+  list.innerHTML = '';
+
+  if(keys.length === 0){
+    hint.style.display = 'block';
+    return;
+  }
+  hint.style.display = 'none';
+
+  keys.forEach(key => {
+    const info = selectedDays[key];
+    const row = document.createElement('div');
+    row.className = 'day-row';
+
+    const top = document.createElement('div');
+    top.className = 'day-row-top';
+    const label = document.createElement('div');
+    label.className = 'day-row-date';
+    label.textContent = formatDayLabel(key);
+    const remove = document.createElement('button');
+    remove.className = 'remove-btn';
+    remove.textContent = '✕';
+    remove.addEventListener('click', () => toggleDay(key));
+    top.appendChild(label);
+    top.appendChild(remove);
+
+    const select = document.createElement('select');
+    select.className = 'type-select';
+    select.innerHTML = `
+      <option value="full">Tutto il giorno</option>
+      <option value="arrival">Arrivo</option>
+      <option value="departure">Uscita</option>
+    `;
+    select.value = info.type;
+    select.addEventListener('change', e => {
+      info.type = e.target.value;
+      info.cost = getDefaultCost(info.type);
+      renderDaysList();
+      renderSummary();
+    });
+
+    row.appendChild(top);
+    row.appendChild(select);
+
+    if(info.type !== 'full'){
+      const time = document.createElement('input');
+      time.type = 'time';
+      time.className = 'time-input';
+      time.value = info.time || '';
+      time.style.marginBottom = '8px';
+      time.addEventListener('input', e => {
+        info.time = e.target.value;
+        renderSummary();
+      });
+      row.appendChild(time);
+    }
+
+    const costWrap = document.createElement('div');
+    costWrap.style.display = 'flex';
+    costWrap.style.alignItems = 'center';
+    costWrap.style.gap = '6px';
+    const costLabel = document.createElement('span');
+    costLabel.textContent = '€';
+    costLabel.style.fontSize = '14px';
+    costLabel.style.color = 'var(--ink-soft)';
+    const cost = document.createElement('input');
+    cost.type = 'number';
+    cost.className = 'time-input';
+    cost.placeholder = 'costo giornata';
+    cost.inputMode = 'decimal';
+    cost.value = info.cost || '';
+    cost.addEventListener('input', e => {
+      info.cost = e.target.value;
+      renderSummary();
+    });
+    costWrap.appendChild(costLabel);
+    costWrap.appendChild(cost);
+    row.appendChild(costWrap);
+
+    list.appendChild(row);
+  });
+}
+
+function renderSummary(){
+  const dogName = document.getElementById('dogName').value.trim();
+  const ownerName = document.getElementById('ownerName').value.trim();
+  const keys = Object.keys(selectedDays).sort();
+
+  const box = document.getElementById('summaryBox');
+
+  if(keys.length === 0){
+    box.textContent = 'Compila i dati e seleziona almeno un giorno…';
+    updateWaLink('');
+    return;
+  }
+
+  let lines = [];
+  lines.push(`Preventivo pensione${dogName ? ' - ' + dogName : ''}`);
+  if(ownerName) lines.push(`Proprietario: ${ownerName}`);
+  lines.push('');
+  lines.push('Giorni:');
+
+  let total = 0;
+  let hasAnyCost = false;
+
+  keys.forEach(key => {
+    const info = selectedDays[key];
+    let desc;
+    if(info.type === 'full'){
+      desc = 'tutto il giorno';
+    } else if(info.type === 'arrival'){
+      desc = info.time ? `arrivo ore ${info.time}` : 'arrivo (orario da definire)';
+    } else {
+      desc = info.time ? `uscita ore ${info.time}` : 'uscita (orario da definire)';
+    }
+    const c = parseFloat(info.cost);
+    if(!isNaN(c)){
+      desc += ` - € ${c.toFixed(2)}`;
+      total += c;
+      hasAnyCost = true;
+    }
+    lines.push(`- ${formatDayLabel(key)}: ${desc}`);
+  });
+
+  lines.push('');
+  lines.push(`Totale giorni: ${keys.length}`);
+  if(hasAnyCost){
+    lines.push(`Totale: € ${total.toFixed(2)}`);
+  }
+
+  const text = lines.join('\n');
+  box.textContent = text;
+  updateWaLink(text);
+}
+
+function updateWaLink(text){
+  const phone = document.getElementById('phone').value.replace(/[^0-9]/g, '');
+  const encoded = encodeURIComponent(text);
+  const waBtn = document.getElementById('waBtn');
+  if(phone){
+    waBtn.href = `https://wa.me/39${phone.replace(/^39/, '')}?text=${encoded}`;
+  } else {
+    waBtn.href = `https://wa.me/?text=${encoded}`;
+  }
+}
+
+function showToast(msg){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+document.getElementById('prevMonth').addEventListener('click', () => {
+  viewMonth--;
+  if(viewMonth < 0){ viewMonth = 11; viewYear--; }
+  renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  viewMonth++;
+  if(viewMonth > 11){ viewMonth = 0; viewYear++; }
+  renderCalendar();
+});
+
+['dogName','ownerName','phone'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderSummary);
+});
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('summaryBox').textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('Copiato negli appunti');
+  } catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copiato negli appunti');
+  }
+});
+
+renderCalendar();
+renderDaysList();
+renderSummary();
+</script>
+</body>
+</html>
